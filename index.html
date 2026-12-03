@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punto Fijo</title>
+<meta name="description" content="Lee tus documentos palabra por palabra, a la velocidad que elijas.">
+<meta name="theme-color" content="#eef2f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Punto Fijo">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-frase-a" viewBox="0 0 24 24"><path d="M17.5 5.5 11 12l6.5 6.5M6.5 5.5v13"/></symbol>
+  <symbol id="i-frase-s" viewBox="0 0 24 24"><path d="M6.5 5.5 13 12l-6.5 6.5M17.5 5.5v13"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7.5h9M18 7.5h2M4 16.5h2M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.5"/><circle cx="8.5" cy="16.5" r="2.5"/></symbol>
+  <symbol id="i-subir" viewBox="0 0 24 24"><path d="M4 19h4.5v-5H13V9h4.5V4H21"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/></symbol>
+</svg>
+
+<!-- Inicio -->
+<main id="inicio">
+  <header class="barra">
+    <h1 class="marca">Punto F<b>i</b>jo</h1>
+    <nav class="pestanas" aria-label="Secciones">
+      <button id="tab-biblioteca" type="button" aria-pressed="true">Biblioteca</button>
+      <button id="tab-progreso" type="button" aria-pressed="false">Progreso</button>
+      <button id="abrir-ajustes-inicio" class="icono" type="button" aria-label="Ajustes"><svg><use href="#i-ajustes"/></svg></button>
+    </nav>
+  </header>
+
+  <section id="vista-biblioteca">
+    <div id="continuar" class="continuar" hidden>
+      <div class="visor visor-chico" id="visor-inicio" aria-hidden="true"><div class="palabra"><span></span><b></b><span></span></div></div>
+      <div class="continuar-pie">
+        <div class="texto-min"><p id="cont-titulo" class="titulo-doc"></p><p id="cont-datos" class="datos"></p></div>
+        <button id="cont-boton" class="primario" type="button">Seguir leyendo</button>
+      </div>
+    </div>
+
+    <div class="agregar">
+      <button id="elegir" class="primario" type="button">Abrir archivo</button>
+      <button id="pegar" type="button">Pegar texto</button>
+      <p class="datos">TXT, Markdown, PDF, Word o EPUB.<span class="solo-pc"> También puedes arrastrarlo aquí.</span> Tus archivos no salen de este dispositivo.</p>
+      <input id="archivo" type="file" multiple hidden accept=".txt,.text,.md,.markdown,.pdf,.docx,.epub,text/plain,text/markdown,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </div>
+
+    <h2>Documentos</h2>
+    <ul id="lista" class="lista"></ul>
+    <p id="lista-vacia" class="vacio" hidden>Aquí aparecerán tus documentos, con el punto donde te quedaste.</p>
+  </section>
+
+  <section id="vista-progreso" hidden>
+    <dl class="totales">
+      <div><dt>Velocidad de tus últimas 5 sesiones</dt><dd id="t-ppm"></dd></div>
+      <div><dt>Mejor sesión</dt><dd id="t-mejor"></dd></div>
+      <div><dt>Palabras leídas</dt><dd id="t-palabras"></dd></div>
+      <div><dt>Tiempo de lectura</dt><dd id="t-tiempo"></dd></div>
+    </dl>
+    <h2>Sesiones</h2>
+    <ul id="sesiones" class="lista"></ul>
+    <p id="sesiones-vacia" class="vacio">Cuando leas al menos 20 palabras seguidas, la sesión se registrará aquí.</p>
+  </section>
+</main>
+
+<!-- Lector -->
+<main id="lector" hidden>
+  <header class="barra barra-lector">
+    <button id="salir" class="icono" type="button" aria-label="Volver a la biblioteca"><svg><use href="#i-atras"/></svg></button>
+    <p id="lector-titulo" class="titulo-doc"></p>
+    <button id="abrir-entreno" class="icono" type="button" aria-label="Entrenamiento"><svg><use href="#i-subir"/></svg></button>
+    <button id="abrir-ajustes" class="icono" type="button" aria-label="Ajustes"><svg><use href="#i-ajustes"/></svg></button>
+  </header>
+
+  <div id="escena" class="escena">
+    <div class="visor" id="visor"><div class="palabra"><span></span><b></b><span></span></div></div>
+    <p id="aviso" class="datos aviso"></p>
+  </div>
+
+  <footer class="mandos">
+    <div class="avance">
+      <input id="posicion" type="range" min="0" value="0" aria-label="Posición en el documento">
+      <div class="avance-datos datos"><span id="pos-palabras"></span><span id="pos-resta"></span></div>
+    </div>
+    <div class="botones">
+      <button id="frase-antes" class="icono" type="button" aria-label="Frase anterior"><svg><use href="#i-frase-a"/></svg></button>
+      <button id="diez-antes" class="icono con-num" type="button" aria-label="Retroceder 10 palabras"><svg><use href="#i-atras"/></svg>10</button>
+      <button id="play" class="primario play" type="button" aria-label="Leer"><svg><use id="play-icono" href="#i-play"/></svg></button>
+      <button id="diez-despues" class="icono con-num" type="button" aria-label="Avanzar 10 palabras">10<svg><use href="#i-adelante"/></svg></button>
+      <button id="frase-despues" class="icono" type="button" aria-label="Frase siguiente"><svg><use href="#i-frase-s"/></svg></button>
+    </div>
+    <div class="velocidad">
+      <button id="ppm-menos" class="icono" type="button" aria-label="Bajar 25 palabras por minuto">−</button>
+      <label class="ppm"><input id="ppm" type="number" inputmode="numeric" min="50" max="1500" step="1"><span>palabras por minuto</span></label>
+      <button id="ppm-mas" class="icono" type="button" aria-label="Subir 25 palabras por minuto">+</button>
+      <input id="ppm-barra" type="range" min="100" max="1000" step="10" aria-label="Velocidad en palabras por minuto">
+    </div>
+  </footer>
+</main>
+
+<!-- Ajustes -->
+<dialog id="d-ajustes" aria-labelledby="h-ajustes">
+  <form method="dialog">
+    <h2 id="h-ajustes">Ajustes</h2>
+    <fieldset><legend>Ritmo</legend>
+      <div class="opciones">
+        <label><input type="radio" name="ritmo" value="pausas"><span>Con pausas</span></label>
+        <label><input type="radio" name="ritmo" value="constante"><span>Constante</span></label>
+      </div>
+      <p class="datos">Con pausas, las palabras largas y los signos de puntuación duran más. El promedio sigue siendo el que elegiste.</p>
+    </fieldset>
+    <fieldset><legend>Palabras a la vez</legend>
+      <div class="opciones">
+        <label><input type="radio" name="grupo" value="1"><span>1</span></label>
+        <label><input type="radio" name="grupo" value="2"><span>2</span></label>
+        <label><input type="radio" name="grupo" value="3"><span>3</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Tema</legend>
+      <div class="opciones">
+        <label><input type="radio" name="tema" value="auto"><span>Automático</span></label>
+        <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+        <label><input type="radio" name="tema" value="sepia"><span>Sepia</span></label>
+        <label><input type="radio" name="tema" value="oscuro"><span>Oscuro</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Letra</legend>
+      <div class="opciones">
+        <label><input type="radio" name="letra" value="sans"><span style="font-family:var(--f-sans)">Simple</span></label>
+        <label><input type="radio" name="letra" value="ancha"><span style="font-family:var(--f-ancha)">Ancha</span></label>
+        <label><input type="radio" name="letra" value="serif"><span style="font-family:var(--f-serif)">Con serifa</span></label>
+        <label><input type="radio" name="letra" value="mono"><span style="font-family:var(--f-mono)">Fija</span></label>
+      </div>
+    </fieldset>
+    <label class="fila" for="tam">Tamaño <input id="tam" type="range" min="28" max="120" step="2"></label>
+    <label class="fila" for="cuenta">Cuenta regresiva al empezar <input id="cuenta" type="checkbox"></label>
+    <div class="acciones"><button class="primario">Listo</button></div>
+  </form>
+</dialog>
+
+<!-- Entrenamiento -->
+<dialog id="d-entreno" aria-labelledby="h-entreno">
+  <form id="f-entreno">
+    <h2 id="h-entreno">Entrenamiento</h2>
+    <p class="datos">La velocidad sube poco a poco mientras lees, hasta llegar a tu meta.</p>
+    <label class="fila">Empezar en (PPM) <input id="e-inicio" type="number" inputmode="numeric" min="50" max="1500" required></label>
+    <label class="fila">Meta (PPM) <input id="e-meta" type="number" inputmode="numeric" min="50" max="1500" required></label>
+    <label class="fila">Subir <select id="e-paso"><option value="10">10 PPM</option><option value="25">25 PPM</option><option value="50">50 PPM</option></select></label>
+    <label class="fila">Cada <select id="e-cada"><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="120">2 minutos</option></select></label>
+    <p id="e-error" class="error" role="alert" hidden></p>
+    <div class="acciones">
+      <button id="e-cancelar" type="button">Cancelar</button>
+      <button id="e-detener" type="button" hidden>Terminar entrenamiento</button>
+      <button class="primario">Empezar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Pegar -->
+<dialog id="d-pegar" aria-labelledby="h-pegar">
+  <form id="f-pegar">
+    <h2 id="h-pegar">Pegar texto</h2>
+    <label class="columna">Título (opcional) <input id="p-titulo" type="text" maxlength="120"></label>
+    <label class="columna">Texto <textarea id="p-texto" rows="9" required></textarea></label>
+    <div class="acciones"><button id="p-cancelar" type="button">Cancelar</button><button class="primario">Leer</button></div>
+  </form>
+</dialog>
+
+<div id="soltar" class="soltar" hidden>Suelta el archivo para abrirlo</div>
+<div id="mensaje" class="mensaje" role="status" hidden><span></span><button type="button" hidden>Deshacer</button></div>
+<noscript>Punto Fijo necesita JavaScript para funcionar.</noscript>
+<script src="texto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
